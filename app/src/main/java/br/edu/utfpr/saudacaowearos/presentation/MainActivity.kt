@@ -10,7 +10,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,9 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import androidx.wear.tooling.preview.devices.WearDevices
 import java.text.SimpleDateFormat
+import java.time.LocalTime
 import java.util.Date
 import java.util.Locale
 
@@ -38,19 +43,39 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+fun obterSaudacaoUsuario(time: LocalTime): String {
+    return when (time.hour) {
+        in 0..11 -> "Bom dia"
+        in 12..17 -> "Boa tarde"
+        else -> "Boa noite"
+    }
+}
+
+
 @Composable
 fun WearApp() {
-    val hora = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
+    val hora = LocalTime.now()
+    val saudacao = obterSaudacaoUsuario(hora)
     Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(8.dp), contentAlignment = Alignment.Center
 
     ) {
-        Text(
-            text = "Olá Wear OS 6, Hora atual é $hora",
-            textAlign = TextAlign.Center
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = saudacao,
+                style = MaterialTheme.typography.title3
+            )
+            Text(text = "Agora são", style = MaterialTheme.typography.caption2)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "${hora.hour}:${hora.minute}:${hora.second}",
+                style = MaterialTheme.typography.display3
+            )
+        }
     }
 }
 
