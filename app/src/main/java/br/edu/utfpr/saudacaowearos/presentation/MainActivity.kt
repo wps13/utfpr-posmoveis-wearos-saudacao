@@ -16,18 +16,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import androidx.wear.tooling.preview.devices.WearDevices
-import java.text.SimpleDateFormat
+import kotlinx.coroutines.delay
 import java.time.LocalTime
-import java.util.Date
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,7 +56,18 @@ fun obterSaudacaoUsuario(time: LocalTime): String {
 
 @Composable
 fun WearApp() {
-    val hora = LocalTime.now()
+    var hora by remember {
+        mutableStateOf(
+            LocalTime.now()
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            hora = LocalTime.now()
+            delay(1000L)
+        }
+    }
     val saudacao = obterSaudacaoUsuario(hora)
     Box(
         modifier = Modifier
@@ -71,8 +84,11 @@ fun WearApp() {
             )
             Text(text = "Agora são", style = MaterialTheme.typography.caption2)
             Spacer(modifier = Modifier.height(4.dp))
+
+            val displayHour = String.format("%02d:%02d:%02d", hora.hour, hora.minute, hora.second)
+
             Text(
-                text = "${hora.hour}:${hora.minute}:${hora.second}",
+                text = displayHour,
                 style = MaterialTheme.typography.display3
             )
         }
